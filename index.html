@@ -1,1203 +1,320 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thomas Hamilton | Video Editor</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Work+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-dark: #0a0a0a;
-            --accent-red: #c41e3a;
-            --text-light: #f5f5f5;
-            --text-gray: #a0a0a0;
-            --bg-dark: #111111;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Work Sans', sans-serif;
-            background-color: var(--primary-dark);
-            color: var(--text-light);
-            line-height: 1.6;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* Decorative wavy strands on right side */
-        body::after {
-            content: '';
-            position: fixed;
-            right: 0;
-            top: 0;
-            width: 350px;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 0;
-            background: 
-                radial-gradient(ellipse at 75% 25%, rgba(196, 30, 58, 0.2) 0%, transparent 50%),
-                radial-gradient(ellipse at 85% 50%, rgba(52, 152, 219, 0.18) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 75%, rgba(230, 126, 34, 0.2) 0%, transparent 50%);
-            opacity: 1;
-        }
-
-        .strand-container {
-            position: fixed;
-            right: 20px;
-            top: 0;
-            width: 200px;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 1;
-        }
-
-        .strand {
-            position: absolute;
-            width: 80px;
-            height: 100vh;
-            overflow: visible;
-        }
-
-        .strand::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 0;
-            width: 3px;
-            height: 100%;
-            transform-origin: top center;
-        }
-
-        .strand:nth-child(1) {
-            left: 10%;
-        }
-
-        .strand:nth-child(1)::before {
-            background: linear-gradient(
-                to bottom,
-                transparent 0%,
-                rgba(196, 30, 58, 0.6) 15%,
-                rgba(196, 30, 58, 0.9) 50%,
-                rgba(196, 30, 58, 0.6) 85%,
-                transparent 100%
-            );
-            filter: blur(3px) drop-shadow(0 0 15px rgba(196, 30, 58, 0.9));
-            animation: waveRed 10s ease-in-out infinite;
-        }
-
-        .strand:nth-child(2) {
-            left: 45%;
-        }
-
-        .strand:nth-child(2)::before {
-            background: linear-gradient(
-                to bottom,
-                transparent 0%,
-                rgba(52, 152, 219, 0.6) 15%,
-                rgba(52, 152, 219, 0.9) 50%,
-                rgba(52, 152, 219, 0.6) 85%,
-                transparent 100%
-            );
-            filter: blur(2px) drop-shadow(0 0 12px rgba(52, 152, 219, 0.8));
-            animation: waveBlue 12s ease-in-out infinite;
-        }
-
-        .strand:nth-child(3) {
-            left: 75%;
-        }
-
-        .strand:nth-child(3)::before {
-            background: linear-gradient(
-                to bottom,
-                transparent 0%,
-                rgba(230, 126, 34, 0.6) 15%,
-                rgba(230, 126, 34, 0.9) 50%,
-                rgba(230, 126, 34, 0.6) 85%,
-                transparent 100%
-            );
-            filter: blur(4px) drop-shadow(0 0 18px rgba(230, 126, 34, 1));
-            animation: waveOrange 14s ease-in-out infinite;
-        }
-
-        @keyframes waveRed {
-            0%, 100% {
-                transform: translateX(0) rotate(3deg) scaleX(1);
-            }
-            25% {
-                transform: translateX(-20px) rotate(-4deg) scaleX(0.95);
-            }
-            50% {
-                transform: translateX(15px) rotate(5deg) scaleX(1.05);
-            }
-            75% {
-                transform: translateX(-10px) rotate(-3deg) scaleX(0.98);
-            }
-        }
-
-        @keyframes waveBlue {
-            0%, 100% {
-                transform: translateX(0) rotate(-2deg) scaleX(1);
-            }
-            25% {
-                transform: translateX(18px) rotate(5deg) scaleX(1.05);
-            }
-            50% {
-                transform: translateX(-22px) rotate(-4deg) scaleX(0.95);
-            }
-            75% {
-                transform: translateX(12px) rotate(3deg) scaleX(1.02);
-            }
-        }
-
-        @keyframes waveOrange {
-            0%, 100% {
-                transform: translateX(0) rotate(4deg) scaleX(1);
-            }
-            25% {
-                transform: translateX(-15px) rotate(-3deg) scaleX(0.97);
-            }
-            50% {
-                transform: translateX(20px) rotate(6deg) scaleX(1.03);
-            }
-            75% {
-                transform: translateX(-18px) rotate(-5deg) scaleX(0.96);
-            }
-        }
-
-        @keyframes wave {
-            0%, 100% {
-                transform: translateX(0) scaleY(1);
-            }
-            25% {
-                transform: translateX(-15px) scaleY(0.95);
-            }
-            50% {
-                transform: translateX(10px) scaleY(1.05);
-            }
-            75% {
-                transform: translateX(-10px) scaleY(0.98);
-            }
-        }
-
-        /* Hero Section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 4rem 2rem;
-            position: relative;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-            z-index: 1;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                repeating-linear-gradient(
-                    0deg,
-                    transparent,
-                    transparent 2px,
-                    rgba(255, 255, 255, 0.01) 2px,
-                    rgba(255, 255, 255, 0.01) 4px
-                );
-            pointer-events: none;
-            opacity: 0.5;
-        }
-
-        .hero-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-        }
-
-        .company-name {
-            font-size: 0.875rem;
-            letter-spacing: 0.3em;
-            text-transform: uppercase;
-            color: var(--accent-red);
-            margin-bottom: 1rem;
-            font-weight: 600;
-            animation: fadeInUp 0.8s ease-out;
-        }
-
-        h1 {
-            font-family: 'Libre Baskerville', serif;
-            font-size: clamp(3rem, 8vw, 6rem);
-            font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 1.5rem;
-            letter-spacing: -0.02em;
-            animation: fadeInUp 0.8s ease-out 0.2s backwards;
-        }
-
-        .title {
-            font-size: clamp(1.5rem, 3vw, 2.5rem);
-            color: var(--text-gray);
-            font-weight: 300;
-            margin-bottom: 2rem;
-            animation: fadeInUp 0.8s ease-out 0.4s backwards;
-        }
-
-        .hero-divider {
-            width: 80px;
-            height: 3px;
-            background: var(--accent-red);
-            margin: 2rem 0;
-            animation: expandWidth 0.8s ease-out 0.6s backwards;
-        }
-
-        /* About Section */
-        .section {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 6rem 2rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: baseline;
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .section-number {
-            font-family: 'Libre Baskerville', serif;
-            font-size: 3rem;
-            color: var(--accent-red);
-            font-weight: 700;
-            line-height: 1;
-        }
-
-        h2 {
-            font-family: 'Libre Baskerville', serif;
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 700;
-            letter-spacing: -0.01em;
-        }
-
-        .bio-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            margin-bottom: 3rem;
-        }
-
-        .bio-text {
-            font-size: 1.125rem;
-            line-height: 1.8;
-            color: var(--text-gray);
-        }
-
-        .bio-text strong {
-            color: var(--text-light);
-            font-weight: 600;
-        }
-
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .skill-card {
-            padding: 1.5rem;
-            background: rgba(255, 255, 255, 0.02);
-            border-left: 3px solid var(--accent-red);
-            transition: all 0.3s ease;
-        }
-
-        .skill-card:hover {
-            background: rgba(255, 255, 255, 0.05);
-            transform: translateX(5px);
-        }
-
-        .skill-title {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-light);
-            font-size: 1.125rem;
-        }
-
-        .skill-items {
-            color: var(--text-gray);
-            font-size: 0.95rem;
-        }
-
-        /* Work Section */
-        .work-grid {
-            display: grid;
-            gap: 3rem;
-        }
-
-        .work-category {
-            padding: 2rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .work-category:last-child {
-            border-bottom: none;
-        }
-
-        .network-name {
-            font-family: 'Libre Baskerville', serif;
-            font-size: 1.5rem;
-            color: var(--accent-red);
-            margin-bottom: 1rem;
-            font-weight: 700;
-        }
-
-        .show-list {
-            list-style: none;
-            margin-top: 1rem;
-        }
-
-        .show-item {
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .show-item:last-child {
-            border-bottom: none;
-        }
-
-        .show-title {
-            font-weight: 600;
-            font-size: 1.125rem;
-            color: var(--text-light);
-            margin-bottom: 0.5rem;
-        }
-
-        .show-description {
-            color: var(--text-gray);
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        /* Video Section */
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-
-        .video-placeholder {
-            aspect-ratio: 16/9;
-            background: rgba(255, 255, 255, 0.05);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px dashed rgba(255, 255, 255, 0.1);
-            color: var(--text-gray);
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .video-placeholder:hover {
-            border-color: var(--accent-red);
-            background: rgba(196, 30, 58, 0.05);
-        }
-
-        /* Contact Section */
-        .contact-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 3rem;
-            margin-top: 2rem;
-        }
-
-        .contact-item {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .contact-label {
-            font-size: 0.875rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--accent-red);
-            font-weight: 600;
-        }
-
-        .contact-value {
-            font-size: 1.25rem;
-            color: var(--text-light);
-        }
-
-        .contact-value a {
-            color: var(--text-light);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .contact-value a:hover {
-            color: var(--accent-red);
-        }
-
-        /* More Work Links */
-        .more-work-link {
-            color: var(--text-light);
-            text-decoration: none;
-            font-size: 1.125rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .more-work-link:hover {
-            color: var(--accent-red);
-            transform: translateX(5px);
-        }
-
-        .more-work-link span {
-            color: var(--accent-red);
-            transition: transform 0.3s ease;
-        }
-
-        .more-work-link:hover span {
-            transform: scale(1.2);
-        }
-
-        /* Video Category Styles */
-        .video-category {
-            margin-bottom: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .category-header {
-            padding: 1.5rem;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .category-header:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .category-title {
-            font-family: 'Libre Baskerville', serif;
-            font-size: 1.5rem;
-            color: var(--text-light);
-            font-weight: 700;
-        }
-
-        .category-arrow {
-            color: var(--accent-red);
-            font-size: 1.5rem;
-            transition: transform 0.3s ease;
-        }
-
-        .category-header.active .category-arrow {
-            transform: rotate(90deg);
-        }
-
-        .category-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease;
-        }
-
-        .category-content.active {
-            max-height: 2000px;
-        }
-
-        .video-links {
-            padding: 1.5rem;
-            list-style: none;
-        }
-
-        .video-link-item {
-            padding: 0.75rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .video-link-item:last-child {
-            border-bottom: none;
-        }
-
-        .video-link {
-            color: var(--text-light);
-            text-decoration: none;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            transition: all 0.3s ease;
-        }
-
-        .video-link:hover {
-            color: var(--accent-red);
-            transform: translateX(5px);
-        }
-
-        .video-link-icon {
-            color: var(--accent-red);
-            font-size: 0.875rem;
-            transition: transform 0.3s ease;
-        }
-
-        .video-link:hover .video-link-icon {
-            transform: scale(1.2);
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 4rem 2rem;
-            color: var(--text-gray);
-            font-size: 0.875rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Animations */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes expandWidth {
-            from {
-                width: 0;
-            }
-            to {
-                width: 80px;
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .bio-content {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            .section-header {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .skills-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tom Hamilton — Editor</title>
+<script src="works.js?v=20261223b"></script>
+<style>
+:root{--bg:#121315;--panel:#1a1b1e;--fg:#efe9df;--dim:#8b867d;--line:#2b2c30;--acc:#ffb000}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.cond{font-family:"Avenir Next Condensed","Futura","Helvetica Neue",sans-serif;font-stretch:condensed}
+.wrap{padding:0 clamp(16px,5vw,72px)}
+#chapters{overflow-x:clip} /* tiles slide in from off-screen: keep phones from zooming out to fit them */
+
+/* edit timeline across the top: chapter clips + a playhead that follows the scroll */
+#tl{position:fixed;top:0;left:0;right:0;z-index:40;background:rgba(18,19,21,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px clamp(16px,5vw,72px) 12px;display:flex;align-items:center;gap:18px}
+#tl .tc{font:500 13px Menlo,monospace;color:var(--acc);white-space:nowrap;min-width:92px;text-align:right}
+#track{flex:1;min-width:0;position:relative;height:32px;display:flex;gap:2px}
+#track a{position:relative;height:100%;background:#26272b;border-radius:2px;overflow:hidden;font-size:15px;font-weight:600;letter-spacing:.04em;line-height:32px;color:#ddd6ca;padding:0 9px;min-width:max-content;white-space:nowrap;text-overflow:ellipsis;transition:background .3s,color .3s}
+#track a:hover,#track a.on{background:#3a3326;color:var(--fg)}
+#head{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--acc);left:0;pointer-events:none}
+#head:before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--acc)}
+
+/* opening */
+.open{--nh:calc(38px + clamp(26px,3.6vw,52px)*1.25);min-height:calc(100svh - var(--nh));display:grid;grid-template-columns:5fr 7fr;gap:clamp(16px,2.6vh,32px) clamp(20px,4vw,60px);align-items:center;padding-top:64px;padding-bottom:14px}
+@media (min-width:901px){.open .monitor{width:100%;max-width:calc((100svh - var(--nh) - 170px)*16/9);justify-self:end}.open .toc{padding-top:14px}}
+.open h1{font-size:clamp(56px,min(10.5vw,17svh),170px);font-weight:700;line-height:.82;text-transform:uppercase;letter-spacing:-.01em}
+.open h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.open .role{margin-top:26px;font-size:clamp(18px,1.55vw,22px);line-height:1.45;color:#e6dfd3;max-width:480px}
+.open .role b{color:var(--acc);font-weight:600}
+.monitor{position:relative;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 100px rgba(0,0,0,.5)}
+.monitor video{width:100%;height:100%;object-fit:cover;display:block}
+.monitor .bug{position:absolute;top:12px;left:14px;font:500 11px Menlo,monospace;color:#fff;letter-spacing:.12em;display:flex;gap:8px;align-items:center}
+.monitor .bug:before{content:"";width:8px;height:8px;border-radius:50%;background:#e33;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.monitor .safe{position:absolute;inset:5%;border:1px dashed rgba(255,255,255,.15);pointer-events:none}
+.toc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 26px;border-top:1px solid var(--line);padding-top:20px;font-size:17px;font-weight:600;color:var(--fg)}
+.toc a:hover{color:var(--acc)}
+.toc b{color:var(--acc);font-weight:600;margin-right:6px}
+
+/* network banner: runs under the opening like a lower-third crawl */
+.nets{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:18px 0;background:var(--panel)}
+.nets div{display:inline-block;animation:mq 45s linear infinite}
+.nets span{font-family:"Avenir Next Condensed","Futura","Helvetica Neue",sans-serif;font-stretch:condensed;font-weight:700;text-transform:uppercase;font-size:clamp(26px,3.6vw,52px);color:#5d5951;margin:0 .5em}
+.nets span.k{color:var(--fg)}
+.nets span:after{content:"/";color:var(--acc);margin-left:1em;font-weight:400}
+.nets:hover div{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.nets div{animation:none}}
+
+/* chapter slate */
+.chapter{padding-top:clamp(90px,12vw,170px);scroll-margin-top:calc(54px - clamp(90px,12vw,170px))}
+.slate{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(16px,3vw,40px);align-items:end;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:clamp(26px,4vh,56px)}
+.slate .n{font-size:clamp(70px,min(14vw,24svh),220px);font-weight:700;line-height:.75;color:transparent;-webkit-text-stroke:1.5px #4a4740}
+.slate h2{font-size:clamp(32px,min(6vw,11svh),92px);font-weight:700;text-transform:uppercase;line-height:.85}
+.slate small{font:500 12px Menlo,monospace;color:var(--dim);text-align:right;line-height:1.6}
+
+/* alternating rows */
+.alt{display:grid;grid-template-columns:7fr 5fr;gap:clamp(20px,4vw,64px);align-items:center;margin-bottom:clamp(60px,9vw,130px)}
+.alt.rev{grid-template-columns:5fr 7fr}
+.alt.rev .shot{order:2}
+.alt .info{opacity:0;transform:translateY(40px);transition:1s .2s cubic-bezier(.2,.8,.2,1)}
+.alt.in .info{opacity:1;transform:none}
+.alt .info .net{font:500 12px Menlo,monospace;color:var(--acc);letter-spacing:.08em}
+.alt .info h3{font-size:clamp(26px,3.2vw,52px);font-weight:700;line-height:.95;margin:14px 0 16px;text-transform:uppercase}
+.alt .info p{color:#bdb6aa;font-size:15px;line-height:1.6;max-width:420px}
+.alt .info button{margin-top:22px;background:none;border:1px solid #4a4740;color:var(--fg);padding:12px 18px;font:600 12px "Avenir Next",sans-serif;letter-spacing:.16em;cursor:pointer;transition:.3s}
+.alt .info button:hover{background:var(--acc);border-color:var(--acc);color:#000}
+
+/* shots: 16:9, slide in, grow on hover, mouse scrubs the clip like a playhead */
+.shot{position:relative;aspect-ratio:16/9;cursor:pointer;background:var(--panel);opacity:0;transform:translateX(-70px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.alt.rev .shot,.grid3 .shot:nth-child(3n){transform:translateX(70px)}
+.grid3 .shot:nth-child(3n+2){transform:translateY(70px)}
+.alt.in .shot,.alt.rev.in .shot,.shot.in,.grid3 .shot.in:nth-child(n){opacity:1;transform:none}
+.shot .f{position:absolute;inset:0;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s}
+.shot img,.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot video{opacity:0;transition:opacity .25s}
+.shot.live video{opacity:1}
+.shot .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);opacity:0;transition:opacity .3s;z-index:3}
+.shot .bar i{position:absolute;top:-5px;bottom:0;width:2px;background:var(--acc);left:0}
+.shot.live .bar{opacity:1}
+.shot .lbl{position:absolute;left:12px;bottom:12px;right:12px;z-index:2;font-size:13px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.8);line-height:1.25}
+.shot .lbl span{display:block;font:500 10px Menlo,monospace;color:var(--acc);letter-spacing:.1em;margin-bottom:4px}
+.shot .f:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent 50%);z-index:1;pointer-events:none}
+.alt .shot .f:after,.alt .shot .lbl{display:none}
+@media (hover:hover){.shot:hover{z-index:4}.shot:hover .f{transform:scale(1.1);box-shadow:0 30px 70px rgba(0,0,0,.55)}.alt .shot:hover .f{transform:scale(1.04)}}
+.shot.txt .f{background:repeating-linear-gradient(135deg,#1c1d20 0 14px,#18191c 14px 28px)}
+.shot.txt .slug{position:absolute;top:12px;left:12px;font:600 10px Menlo,monospace;letter-spacing:.12em;color:#5d5951;z-index:2}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,22px)}
+.grid3.quad{grid-template-columns:1fr 1fr}
+/* 5 tiles: 3 on top, 2 centred underneath */
+.grid3.stag{grid-template-columns:repeat(6,1fr)}.grid3.stag>*{grid-column:span 2}.grid3.stag>:nth-child(4){grid-column:2/span 2}
+.more{font:500 12px Menlo,monospace;color:var(--dim);margin:0 0 16px;letter-spacing:.08em}
+
+/* finale: end credits roll, then contact */
+.end{margin-top:clamp(100px,14vw,200px);background:#000;position:relative}
+.end .viewport{height:100svh;overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+.end .roll{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform}
+.end .viewport:hover{cursor:ns-resize}
+.roll .t{font-size:clamp(28px,4vw,54px);font-weight:700;text-transform:uppercase;margin-bottom:12vh}
+.roll .t small{display:block;font:500 13px Menlo,monospace;color:var(--dim);letter-spacing:.2em;margin-bottom:12px}
+.roll dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;max-width:880px;margin:0 auto 9vh;padding:0 16px;text-align:left}
+.roll dt{text-align:right;color:var(--dim);font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding-top:5px}
+.roll dd{font-size:clamp(15px,1.5vw,19px);line-height:1.5}
+.roll .sk{font:500 13px Menlo,monospace;color:var(--dim);letter-spacing:.2em;margin:0 auto 4vh}
+.roll .bio{max-width:640px;margin:0 auto 10vh;padding:0 16px;font-size:clamp(17px,1.8vw,22px);line-height:1.55;color:#d9d2c5}
+.contact{padding:clamp(60px,9vw,120px) clamp(16px,5vw,72px);display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end;border-top:1px solid var(--line)}
+.contact h2{font-size:clamp(44px,8vw,128px);font-weight:700;text-transform:uppercase;line-height:.85}
+.contact a{color:var(--acc);border-bottom:2px solid var(--acc)}
+.contact p{text-align:right;color:var(--dim);font-size:14px;line-height:1.7}
+
+@media (min-width:901px) and (max-width:1200px){#tl{gap:12px}#tl .tc{display:none}#track a{font-size:13px;letter-spacing:0;padding:0 6px}}
+@media (max-width:900px){
+  .open{grid-template-columns:1fr}
+  .alt,.alt.rev{grid-template-columns:1fr}.alt.rev .shot{order:0}
+  .grid3{grid-template-columns:1fr 1fr}
+  .grid3.stag{grid-template-columns:1fr 1fr}.grid3.stag>*{grid-column:auto!important}
+  #track a{font-size:0;padding:0;min-width:0}
+  .toc{gap:12px 24px;font-size:19px}
+  .contact{grid-template-columns:1fr}.contact p{text-align:left}
+}
+@media (max-width:560px){.grid3,.grid3.stag,.grid3.quad{grid-template-columns:1fr}.slate{grid-template-columns:auto 1fr}.slate small{display:none}.roll dl{grid-template-columns:1fr}.roll dt{text-align:left}}
+
+/* ambient background: slow aurora bands + warm film leak, behind everything */
+#glow{position:absolute;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;overflow:hidden}
+#glow .band{position:absolute;left:0;right:0;height:140vh}
+#glow .band.flip{transform:scaleX(-1)}
+#glow .band.off i{animation-play-state:paused}
+#glow i{position:absolute;display:block;border-radius:50%;filter:blur(70px);will-change:transform}
+#glow .a1{width:85vw;height:38vh;left:-15vw;top:8vh;background:radial-gradient(closest-side,rgba(40,190,150,.55),rgba(40,120,170,.25) 60%,transparent);opacity:.85;transform:rotate(-12deg);animation:aur1 17s linear infinite}
+#glow .a2{width:70vw;height:32vh;right:-20vw;top:46vh;background:radial-gradient(closest-side,rgba(120,80,200,.5),rgba(60,90,190,.22) 60%,transparent);opacity:.74;transform:rotate(14deg);animation:aur2 21s linear infinite}
+#glow .leak{width:55vw;height:60vh;right:-22vw;top:-18vh;background:radial-gradient(closest-side,rgba(255,150,40,.55),rgba(220,60,30,.2) 55%,transparent);opacity:.5;animation:leak 13s linear infinite}
+#vig{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.22))}
+#glow .red{width:60vw;height:44vh;left:-18vw;top:78vh;background:radial-gradient(closest-side,rgba(215,30,55,.5),rgba(150,20,60,.2) 58%,transparent);opacity:.6;animation:redl 19s linear infinite}
+@keyframes redl{0%,100%{opacity:.6;transform:translate(0,0) rotate(8deg) scale(1)}25%{opacity:.8;transform:translate(26vw,-22vh) rotate(-6deg) scale(1.15)}50%{opacity:.5;transform:translate(52vw,-6vh) rotate(12deg) scale(.95)}75%{opacity:.72;transform:translate(22vw,14vh) rotate(-10deg) scale(1.1)}}
+@keyframes aur1{0%,100%{transform:translate(0,0) rotate(-12deg) scaleX(1);filter:blur(70px) hue-rotate(0deg)}20%{transform:translate(30vw,-4vh) rotate(-2deg) scaleX(1.2);filter:blur(70px) hue-rotate(20deg)}40%{transform:translate(48vw,26vh) rotate(10deg) scaleX(1);filter:blur(70px) hue-rotate(35deg)}60%{transform:translate(32vw,52vh) rotate(-6deg) scaleX(.85);filter:blur(70px) hue-rotate(10deg)}80%{transform:translate(4vw,36vh) rotate(-20deg) scaleX(1.1);filter:blur(70px) hue-rotate(-20deg)}}
+@keyframes aur2{0%,100%{transform:translate(0,0) rotate(14deg) scaleX(1)}25%{transform:translate(-20vw,24vh) rotate(4deg) scaleX(1.15)}50%{transform:translate(-55vw,10vh) rotate(-8deg) scaleX(.9)}75%{transform:translate(-36vw,-30vh) rotate(24deg) scaleX(1.1)}}
+@keyframes leak{0%,100%{opacity:.5;transform:translate(0,0) scale(1)}25%{opacity:.75;transform:translate(-14vw,10vh) scale(1.15)}50%{opacity:.4;transform:translate(-6vw,30vh) scale(.95)}75%{opacity:.7;transform:translate(6vw,14vh) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#glow i{animation:none}}
+#dust{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+</style>
 </head>
 <body>
-    <!-- Decorative wavy strands -->
-    <div class="strand-container">
-        <div class="strand"></div>
-        <div class="strand"></div>
-        <div class="strand"></div>
-    </div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div><div id="vig" aria-hidden="true"></div>
+<div id="tl"><div id="track"><span id="head"></span></div><span class="tc" id="tc">01:00:00:00</span></div>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="company-name">Freelance Video Editor</div>
-            <h1>Thomas Hamilton</h1>
-            <div class="title">Video Editor</div>
-            <div class="hero-divider"></div>
-        </div>
-    </section>
+<section class="open wrap" id="top">
+  <div>
+    <h1 class="cond">Tom<br><em>Hamilton</em></h1>
+    <p class="role"><b>Editor.</b> 20+ years cutting reality, true crime, documentary and sports for network TV — and now AI generative video.</p>
+  </div>
+  <div class="monitor"><video src="hero_v41.mp4" poster="hero_v41.jpg" autoplay muted loop playsinline></video><span class="bug">PGM</span><span class="safe"></span></div>
+  <nav class="toc" id="toc"></nav>
+</section>
 
-    <!-- About Section -->
-    <section class="section">
-        <div class="section-header">
-            <div class="section-number">01</div>
-            <h2>About</h2>
-        </div>
-        <div class="bio-content">
-            <div class="bio-text">
-                <p><strong>Senior video editor with 15+ years of experience as an independent editor and former business owner,</strong> delivering broadcast-ready content for top-tier networks. Specializes in fast-turnaround reality, documentary, unscripted & scripted editing and sports with a strong focus on pacing, tone consistency, and story clarity under tight deadlines.</p>
-            </div>
-            <div class="bio-text">
-                <p>Skilled in AVID, Adobe Premiere Pro, After Effects, and Photoshop. Adept at visual storytelling, problem solving, maintaining consistent tone, and delivering polished content under tight deadlines. Proficient in a full range of post-production workflows.</p>
-            </div>
-        </div>
+<div class="nets" aria-label="Networks"><div id="mq"></div></div>
 
-        <div class="skills-grid">
-            <div class="skill-card">
-                <div class="skill-title">Primary Tools</div>
-                <div class="skill-items">Avid Media Composer, Adobe Premiere Pro</div>
-            </div>
-            <div class="skill-card">
-                <div class="skill-title">Motion & Graphics</div>
-                <div class="skill-items">After Effects, Photoshop</div>
-            </div>
-            <div class="skill-card">
-                <div class="skill-title">Specialties</div>
-                <div class="skill-items">Sound design, multi-cam, color correction, broadcast delivery</div>
-            </div>
-            <div class="skill-card">
-                <div class="skill-title">Emerging Tools</div>
-                <div class="skill-items">AI-assisted editing, generative video (workflow optimization)</div>
-            </div>
-        </div>
+<main id="chapters"></main>
 
-        <!-- Education Section -->
-        <div style="margin-top: 4rem; padding-top: 3rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
-            <h3 style="font-family: 'Libre Baskerville', serif; font-size: 1.75rem; margin-bottom: 1.5rem; color: var(--text-light);">Education</h3>
-            <div style="display: grid; gap: 1.5rem;">
-                <div>
-                    <div style="font-weight: 600; color: var(--text-light); margin-bottom: 0.5rem;">Center for the Media Arts, NY</div>
-                    <div style="color: var(--text-gray);">Certificate, Television Technology</div>
-                </div>
-                <div>
-                    <div style="font-weight: 600; color: var(--text-light); margin-bottom: 0.5rem;">SUNY Stony Brook, NY</div>
-                    <div style="color: var(--text-gray);">M.A. in Music</div>
-                </div>
-            </div>
-        </div>
-    </section>
+<section class="end" id="credits">
+  <div class="viewport"><div class="roll" id="roll"></div></div>
+  <div class="contact" id="contact"><h2 class="cond">Let's cut<br>something.</h2><p id="ct"></p></div>
+</section>
 
-    <!-- Selected Credits Section -->
-    <section class="section">
-        <div class="section-header">
-            <div class="section-number">02</div>
-            <h2>Selected Credits</h2>
-        </div>
-        <div class="work-grid">
-            <div class="work-category">
-                <div class="network-name">VH1 / MTV</div>
-                <ul class="show-list">
-                    <li class="show-item">
-                        <div class="show-title">Love & Hip Hop: Atlanta (Seasons 11-13 & Run it Back)</div>
-                        <div class="show-description">Edited multiple seasons of VH1's flagship reality franchise, collaborating directly with showrunners to maintain tone consistency, hit aggressive delivery schedules, and adapt storylines quickly based on network notes.</div>
-                    </li>
-                    <li class="show-item">
-                        <div class="show-title">Black Ink Crew, True Life/Crime, The Seven</div>
-                        <div class="show-description">Maintained consistent tone and narrative continuity across diverse reality and docuseries content. Collaborated directly with showrunners and producers to elevate storytelling through dynamic editing, music, and sound design choices.</div>
-                    </li>
-                </ul>
-            </div>
+<script>
+document.head.insertAdjacentHTML("beforeend","<style>"+PLAYER_CSS+"</style>");
+const $=s=>document.querySelector(s), W=WORKS, touch=!matchMedia("(hover:hover)").matches;
+// short blurbs for the big alternating rows (from the old site's credit notes)
+const notes={
+ "Sizzle Reel":"Highlights across 20+ years of broadcast cutting — reality, docs, sports and promos.",
+ "Love & Hip Hop: Atlanta S13":"Multiple seasons of VH1's flagship franchise — working directly with showrunners to hold tone, hit aggressive schedules and re-cut fast on network notes.",
+ "90 Day Fiancé: Happily Ever After — Tell All EP 211":"A decade-plus across TLC's biggest franchise, from 90 Day Fiancé and Before the 90 Days to Happily Ever After?, The Other Way, The Single Life, Pillow Talk and the Tell Alls.",
+ "Love After Lockup: Clint & Tracie":"WE tv's breakout series — balancing dramatic tension with honest emotional storytelling.",
+ "Homicide Hunter EP 508":"Dramatic pacing, sound design and graphics to build suspense through re-enactment and interview.",
+ "Nightline — Sugar Daddy, with Martin Bashir":"News feature cutting for ABC — interview-driven, fast, clear.",
+ "The B1G Moments — Sebastian Elney":"Big Ten Network's B1G Moments — Maryland's Sebastian Elney strikes twice, built from match footage, interviews and the crowd.",
+ "SPARQ Rating National Championship":"Nike's SPARQ national finals — the country's top high-school athletes, cut fast with personality.",
+ "U.S. Open — Djokovic SOT Bump":"High-energy sports cutting — highlights, features and opens for ESPN, NHL, Versus and more.",
+ "X Games Festival — Green Day: Geek Stink Breath":"Live music cut for X Games Festival.",
+ "AI Generative Reel":"New work: original shots generated with Kling, Seedance and Magnific, then cut, graded and mixed in DaVinci Resolve.",
+ "Blockout to Final":"Worlds and camera moves blocked out in Blender, then taken to finished picture with AI. The wipes show the gray 3D blockout against the final frame.",
+ "Jazz Pharmaceuticals":"Promotional and internal communications for healthcare and consumer brands."
+};
+const chapters=[
+ {c:"Reality",lead:["Love & Hip Hop: Atlanta S13","90 Day Fiancé: Happily","Love After Lockup: Clint & Tracie"]},
+ {c:"True Crime",lead:["Homicide Hunter EP 508"]},
+ {c:"Docs & News",lead:["Nightline"]},
+ {c:"Sports",lead:["The B1G Moments — Sebastian Elney"]},
+ {c:"Music & Food",lead:["X Games Festival — Green Day: Geek"]},
+ {c:"AI Generative",lead:["AI Generative Reel","Blockout to Final"]},
+ {c:"Corporate",lead:["Jazz"]}
+];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
+const inview=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;if(t._on)e.isIntersecting?t._on(true):t._off()}),{threshold:.6});
 
-            <div class="work-category">
-                <div class="network-name">TLC / Discovery / WE tv</div>
-                <ul class="show-list">
-                    <li class="show-item">
-                        <div class="show-title">90 Day Fiancé Franchise</div>
-                        <div class="show-description">Served as an editor on over 15+ series including Pillow Talk, The Single Life, Tell All, What Now, and Bares All for one of TLC's most popular franchises (2015–2024), consistently delivering polished cuts under fast-paced, demanding deadlines.</div>
-                    </li>
-                    <li class="show-item">
-                        <div class="show-title">Love After Lockup (2018-2019)</div>
-                        <div class="show-description">Edited WE tv's breakout reality series following couples navigating relationships after prison release, balancing dramatic tension with authentic emotional storytelling.</div>
-                    </li>
-                    <li class="show-item">
-                        <div class="show-title">Punkin Chunkin (2011 & 2013)</div>
-                        <div class="show-description">Created high-energy edits for Discovery's competition series featuring pumpkin-launching contraptions, combining technical explanations with exciting competition coverage.</div>
-                    </li>
-                    <li class="show-item">
-                        <div class="show-title">My Crazy Obsession (2012-2013)</div>
-                        <div class="show-description">Edited character-driven documentary segments exploring unique personal collections and passionate hobbies for TLC's lifestyle docuseries.</div>
-                    </li>
-                </ul>
-            </div>
+function shot(w){
+  const d=document.createElement("div");d.className="shot"+(w.m?"":" txt");
+  d.innerHTML=`<div class="f">${w.m?`<img src="${w.m}.jpg" alt="" loading="lazy">`:`<span class="slug">NO PREVIEW · CLICK TO PLAY</span>`}</div><div class="bar"><i></i></div><div class="lbl"><span>${w.net.toUpperCase()}</span>${w.t}</div>`;
+  d.onclick=()=>openPlayer(w);
+  if(w.m){
+    const v=document.createElement("video");v.muted=v.playsInline=v.loop=true;v.preload="none";d.querySelector(".f").appendChild(v);const head=d.querySelector(".bar i");
+    d._on=(autoplay)=>{if(!v.src)v.src=""+w.m+".mp4";d.classList.add("live");if(autoplay)v.play().catch(()=>{})};
+    d._off=()=>{v.pause();d.classList.remove("live")};
+    // scrub: mouse position across the frame = position in the clip
+    d.addEventListener("mousemove",e=>{const r=d.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));head.style.left=(x*100)+"%";if(v.duration)v.currentTime=x*v.duration});
+    if(touch)inview.observe(d);else{d.addEventListener("mouseenter",()=>d._on(false));d.addEventListener("mouseleave",d._off)}
+  }
+  return d;
+}
 
-            <div class="work-category">
-                <div class="network-name">Investigation Discovery / Oxygen</div>
-                <ul class="show-list">
-                    <li class="show-item">
-                        <div class="show-title">Homicide Hunter, Murder Chose Me, Snapped: Killer Couples</div>
-                        <div class="show-description">Applied dramatic pacing, sound design, and graphic integration to enhance crime re-enactments and interviews, building suspense and driving viewer engagement.</div>
-                    </li>
-                </ul>
-            </div>
+let cnt=0;
+chapters.forEach((ch,ci)=>{
+  const list=W.filter(w=>w.cat===ch.c);if(!list.length)return;
+  const leads=ch.lead.map(t=>list.find(w=>w.t.startsWith(t))).filter(Boolean),rest=list.filter(w=>!leads.includes(w));
+  const s=document.createElement("section");s.className="chapter wrap";s.id="ch"+(ci+1);
+  s.innerHTML=`<div class="slate"><span class="n cond">${String(ci+1).padStart(2,"0")}</span><h2 class="cond">${ch.c}</h2><small>CH ${String(ci+1).padStart(2,"0")}<br>${list.length} CLIP${list.length>1?"S":""}</small></div>`;
+  leads.forEach(w=>{const a=document.createElement("div");a.className="alt"+(cnt++%2?" rev":"");
+    a.appendChild(shot(w));
+    const inf=document.createElement("div");inf.className="info";inf.innerHTML=`<div class="net">${w.net.toUpperCase()}</div><h3 class="cond">${w.t}</h3><p>${notes[w.t]||""}</p><button>WATCH ▶</button>`;inf.querySelector("button").onclick=()=>openPlayer(w);
+    a.appendChild(inf);s.appendChild(a);io.observe(a)});
+  if(rest.length){const m=document.createElement("div");m.className="more";m.textContent="MORE FROM "+ch.c.toUpperCase();s.appendChild(m);
+    const g=document.createElement("div");g.className="grid3"+(rest.length===5?" stag":rest.length===4?" quad":"");rest.forEach(w=>{const sh=shot(w);g.appendChild(sh);io.observe(sh)});s.appendChild(g)}
+  $("#chapters").appendChild(s);
+  $("#toc").insertAdjacentHTML("beforeend",`<a href="#ch${ci+1}"><b>${String(ci+1).padStart(2,"0")}</b>${ch.c}</a>`);
+  const seg=document.createElement("a");seg.href="#ch"+(ci+1);seg.textContent=ch.c.toUpperCase();seg.style.flex=list.length+" 1 auto";seg.dataset.id="ch"+(ci+1);$("#track").appendChild(seg);
+});
+const cr=document.createElement("a");cr.href="#credits";cr.textContent="CREDITS";cr.style.flex="3 1 auto";cr.dataset.id="credits";$("#track").appendChild(cr);
 
-            <div class="work-category">
-                <div class="network-name">A&E / ABC / Nat Geo / ESPN</div>
-                <ul class="show-list">
-                    <li class="show-item">
-                        <div class="show-title">20/20, NightLine, US Open (Tennis), Tour de France, NHL, PBR</div>
-                        <div class="show-description">Created high-energy edits for a wide range of action, sports, news, and competition-based programs, from fast-paced highlights to in-depth news features.</div>
-                    </li>
-                    <li class="show-item">
-                        <div class="show-title">Versus (OLN), Wild Transport, Fish Tank Kings</div>
-                        <div class="show-description">Produced engaging content for diverse lifestyle and competition programming.</div>
-                    </li>
-                </ul>
-            </div>
+// network banner (list lives in works.js)
+const NO={"ESPN":"#b8312f"};
+const NC=["#2f7a6f","var(--fg)","#94434f","#c4a12a","#3b6299","#5f5a53","#5a7d3a","#66539f","#974624","#a8731c"];
+const NCOL=[];NETS.forEach((n,i)=>{let c=NO[n]||NC[i%NC.length],k=i;
+  while(!NO[n]&&(c===NCOL[i-1]||(i===NETS.length-1&&c===NCOL[0])||Object.values(NO).includes(c)))c=NC[++k%NC.length];NCOL.push(c)});
+$("#mq").innerHTML=[...NETS,...NETS].map((n,i)=>`<span style="color:${NCOL[i%NETS.length]}">${n}</span>`).join("");
+$("#mq").style.animationDuration=(45*NETS.length/19).toFixed(0)+"s";
 
-            <div class="work-category">
-                <div class="network-name">Corporate & Commercial</div>
-                <ul class="show-list">
-                    <li class="show-item">
-                        <div class="show-title">Hudson Global, Pfizer, Revlon, Annenberg Foundation, Canon, Martha Stewart, Pepsi, IBM</div>
-                        <div class="show-description">Edited promotional and internal communications content for a range of corporate clients, including healthcare and consumer brands.</div>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </section>
+// end credits
+$("#roll").innerHTML=`<div class="t"><small>EDITED BY</small>Tom Hamilton</div>
+<p class="bio">${SITE.bio}</p>
+<dl>${CREDITS.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+<dl>${SITE.tools.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+<p class="sk">ADDITIONAL SKILLS</p>
+<dl>${(SITE.extra||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+<div class="t"><small>CONTACT</small>${SITE.email}<br>${SITE.phone}</div>`;
+$("#ct").innerHTML=`<a href="mailto:${SITE.email}">${SITE.email}</a><br><a href="tel:+1${SITE.phone.replace(/\D/g,"")}">${SITE.phone}</a><br>${SITE.location}`;
 
-    <!-- Portfolio/Reel Section -->
-    <section class="section">
-        <div class="section-header">
-            <div class="section-number">03</div>
-            <h2>Reel & Work Samples</h2>
-        </div>
+// playhead + timecode follow the scroll (whole page = one hour of program)
+const segs=[...document.querySelectorAll("#track a")];
+function tick(){const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;
+  const f=Math.round(p*3600*24),s=Math.floor(f/24),q=n=>String(n).padStart(2,"0");$("#tc").textContent=`01:${q(Math.floor(s/60)%60)}:${q(s%60)}:${q(f%24)}`;
+  const y=scrollY+70,tops=segs.map(a=>{const el=document.getElementById(a.dataset.id);return el?el.getBoundingClientRect().top+scrollY:Infinity});
+  let i=-1;tops.forEach((t,k)=>{if(t<=y)i=k});segs.forEach((a,k)=>a.classList.toggle("on",k===i));
+  let x=0;if(i>=0){const a=segs[i],end=i<segs.length-1?tops[i+1]:max+70,fr=scrollY>=max-2?1:Math.min(1,Math.max(0,(y-tops[i])/Math.max(1,end-tops[i])));x=a.offsetLeft+fr*a.offsetWidth}
+  $("#head").style.left=(x-1)+"px"}
+// end-credits roll: plays on its own (one pass = ROLL_SECS), pauses on hover/touch,
+// and the mouse wheel / trackpad scrubs it. At either end the wheel goes back to scrolling the page.
+const ROLL_SECS=50;
+const roll=(()=>{const r=$("#roll"),vp=r.parentElement;let pos=null,hover=false,touch=false,last=performance.now();
+  const vh=()=>vp.clientHeight,top=()=>vh(),bot=()=>-r.offsetHeight;   // top = just below view, bot = fully past
+  const set=p=>{pos=p;r.style.transform="translateY("+p.toFixed(1)+"px)"};
+  function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(pos===null)set(top());
+    if(!hover&&!touch){let p=pos-dt*(r.offsetHeight+vh())/ROLL_SECS;if(p<bot())p=top();set(p)}requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  vp.addEventListener("mouseenter",()=>hover=true);vp.addEventListener("mouseleave",()=>hover=false);
+  vp.addEventListener("touchstart",()=>touch=true,{passive:true});
+  vp.addEventListener("touchend",()=>setTimeout(()=>touch=false,1500),{passive:true});
+  vp.addEventListener("wheel",e=>{const d=e.deltaMode===1?e.deltaY*32:e.deltaY,p=pos-d;
+    if((d>0&&pos<=bot()+1)||(d<0&&pos>=top()-1))return;          // at an end: let the page scroll
+    e.preventDefault();set(Math.max(bot(),Math.min(top(),p)))},{passive:false});
+  return{start(){set(vh()*.18)}}})();
+// clicking CREDITS restarts the roll with "Edited by" already on screen near the top
+function restartRoll(){roll.start()}
+document.querySelectorAll('a[href="#credits"]').forEach(l=>l.addEventListener("click",restartRoll));
+addEventListener("scroll",tick,{passive:true});addEventListener("resize",tick);tick();
+</script>
 
-        <!-- Sizzle Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Sizzle</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/1171816586" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Tom Hamilton sizzle reel</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- MTV/VH1 Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">MTV/VH1</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/1172725555" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Love & Hip Hop season 13 pt1</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/1172726292" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Love & Hip Hop season 13 pt2</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/555394442" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Black Ink Crew Compton</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552627829" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>MTVs The Seven Show open</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- TLC Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">TLC</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/556899218" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>90 Day Fiancé: Colt & Larissa</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552413493" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>90 DF: Before the 90 Day Fiancé: Courtney & Antonio</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/254665781" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>90 DF: Happily Ever After Tell All EP 211</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/556914208" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>90DF: Pillow Talk TOW: Kenneth & Armando</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/555412755" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Unexpected: Chloe & Max</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/558599818" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>My Crazy Obsession - Strongest Family in the World</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Discovery/Discovery ID Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Discovery/Discovery ID</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/253492956" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Homicide Hunter EP 508</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/119852121" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Homicide Hunter EP 408</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/555395502" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Murder Chose Me Ep 101 - Visits mom</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/558723887" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Pumpkin Chunkin excerpt</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- A&E Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">A&E</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/123510967" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>BAD INK Ep15 excerpt</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/122152670" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Wild Transport</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- ABC Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">ABC</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/559201078" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Mickey Kross Petaque</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552621604" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Nightline - Sugar Daddy - with Martin Bashir</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Sports Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Sports</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/116801796" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>3-SPARQ Rating National Championship Finals</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552633204" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>U.S. Open SOT BUMP Djokovic</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/1168972129" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>The B1G Moments - Sebastian Elney Strikes Twice</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552631867" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Cyclysm Sundays - David Miller Athlete Profile</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552624176" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Tour de France & Cyclysm Sunday Open</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/559201597" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>NHL Network - Voices - Doc Emrick</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552633496" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Zdano Chara Feature</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/558614436" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>PBR Promo</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Music Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Music</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552632214" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>X Games Festival 2002 - Green Day - Basket case</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/1162863833" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>X Games Festival 2002 - Green Day - Geek Stink breath</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Food Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Food</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/120890637" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>US of Bacon LA excerpt</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552631713" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Kingsford BBQ Championships</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Nat Geo Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Nat Geo</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/558723066" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Doomsday Preppers excerpt</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552569568" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Fish Tank Kings</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- WE TV Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">WE TV</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552515337" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Love After Lockup: Clint & Tracie - Tracie Interview</span>
-                        </a>
-                    </li>
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/552414512" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Love After Lockup: Clint & Tracie call</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Oxygen Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Oxygen</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/555401030" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>Snapped Killer Couples: Hawkins & Hanson</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Corporate Category -->
-        <div class="video-category">
-            <div class="category-header" onclick="toggleCategory(this)">
-                <div class="category-title">Corporate</div>
-                <div class="category-arrow">▶</div>
-            </div>
-            <div class="category-content">
-                <ul class="video-links">
-                    <li class="video-link-item">
-                        <a href="https://vimeo.com/1169017846" target="_blank" rel="noopener noreferrer" class="video-link">
-                            <span class="video-link-icon">▶</span>
-                            <span>JAZZ PHARMACEUTICALS</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <script>
-            function toggleCategory(header) {
-                const content = header.nextElementSibling;
-                const isActive = header.classList.contains('active');
-                
-                // Close all categories
-                document.querySelectorAll('.category-header').forEach(h => {
-                    h.classList.remove('active');
-                    h.nextElementSibling.classList.remove('active');
-                });
-                
-                // Open clicked category if it wasn't already open
-                if (!isActive) {
-                    header.classList.add('active');
-                    content.classList.add('active');
-                }
-            }
-        </script>
-    </section>
-
-    <!-- Contact Section -->
-    <section class="section">
-        <div class="section-header">
-            <div class="section-number">04</div>
-            <h2>Get In Touch</h2>
-        </div>
-        <div class="contact-grid">
-            <div class="contact-item">
-                <div class="contact-label">Email</div>
-                <div class="contact-value">
-                    <a href="mailto:hami2@comcast.net">hami2@comcast.net</a>
-                </div>
-            </div>
-            <div class="contact-item">
-                <div class="contact-label">Phone</div>
-                <div class="contact-value">
-                    <a href="tel:+18456611974">(845) 661-1974</a>
-                </div>
-            </div>
-            <div class="contact-item">
-                <div class="contact-label">Location</div>
-                <div class="contact-value">Mahopac, NY (Remote Available)</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2025 Thomas Hamilton. All rights reserved.</p>
-    </footer>
+<script>
+/* background lights cover the whole page: one band of aurora + leak per ~1.4 screens, alternating sides */
+(()=>{const g=document.getElementById("glow");let n=0;
+ const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("off",!e.isIntersecting)),{rootMargin:"50% 0px"});
+ function fit(){const H=document.documentElement.scrollHeight;g.style.height=H+"px";const need=Math.ceil(H/(innerHeight*1.4))+1;
+  for(;n<need;n++){const b=document.createElement("div");b.className="band"+(n%2?" flip":"");b.style.top=(n*140)+"vh";
+   if(n%3==2)b.style.filter="hue-rotate(35deg)";
+   b.innerHTML='<i class="a1"></i><i class="a2"></i><i class="leak"></i><i class="red"></i>';
+   b.querySelectorAll("i").forEach(i=>i.style.animationDelay=(-Math.random()*20).toFixed(1)+"s");g.appendChild(b);io.observe(b)}}
+ fit();addEventListener("load",fit);addEventListener("resize",fit);setTimeout(fit,1500)})();
+</script>
+<script>
+/* dust + diamond sparkles drifting on a loose, slowly turning cylinder (3D, perspective) */
+(()=>{const c=document.getElementById("dust"),x=c.getContext("2d");let W,H,D,P=[],run=true;
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches,TAU=Math.PI*2,R=Math.random;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);
+ const n=Math.round(Math.min(330,Math.max(135,W*H/4667)));P=[];for(let i=0;i<n;i++){const g=R()<.13;
+ P.push({a:R()*TAU,r:.35+R()*.75,y:R()*1.4-.2,w:.6+R()*.8,vy:(R()-.5)*.006,ph:R()*TAU,f:.15+R()*.35,s:g?.8+R()*1.6:.5+R()*1.3,g,gk:R()<.55?.6+R()*.4:R()*.3,
+  tw:.2+R()*1.4,tc:g?["255,255,255","205,228,255","255,226,180"][R()*3|0]:"235,225,205",o:g?.55+R()*.4:.18+R()*.4})}}
+function draw(t){x.clearRect(0,0,W,H);const sp=t*.00006,cx=W*.5,F=1.6;
+ for(const p of P){const a=p.a+sp*p.w,wob=Math.sin(t*.0003*p.f+p.ph);
+  const rr=p.r*(1+.12*wob),X=Math.sin(a)*rr,Z=Math.cos(a)*rr;            // Z: -1.1 far .. +1.1 near
+  const k=F/(F+.9-Z*.9);                                               // perspective scale
+  let yy=p.y+p.vy*t*.001%1.6;yy=((yy+.3)%1.6+1.6)%1.6-.3;
+  const px=cx+X*W*.55*k;let py=H*.5+(yy-.5)*H*k+Math.sin(a*2+p.ph)*14-scrollY*(.2+.6*(Z+1.1)/2.2);py=((py+60)%(H+120)+(H+120))%(H+120)-60;
+  const depth=(Z+1.1)/2.2,al=p.o*(.25+.75*depth),sz=p.s*k;
+  if(!p.g){x.fillStyle=`rgba(${p.tc},${al})`;x.beginPath();x.arc(px,py,sz,0,TAU);x.fill();continue}
+  // star-like twinkle: irregular (two out-of-step waves + occasional faint glint), small, never balloons
+  const tw=.55+.25*Math.sin(t*.001*p.tw+p.ph)+.2*Math.sin(t*.0023*p.f+p.ph*3);
+  const gl=Math.pow(Math.max(0,Math.sin(t*.00037*p.tw+p.ph*1.7)),28)*p.gk;
+  const b=Math.min(1,al*(.3+.6*tw+gl)),cs=Math.min(2.1,sz*.7);
+  x.fillStyle=`rgba(${p.tc},${b})`;x.beginPath();x.arc(px,py,cs,0,TAU);x.fill();
+  const hg=x.createRadialGradient(px,py,0,px,py,cs*4);hg.addColorStop(0,`rgba(${p.tc},${b*.22})`);hg.addColorStop(1,`rgba(${p.tc},0)`);x.fillStyle=hg;x.beginPath();x.arc(px,py,cs*4,0,TAU);x.fill();
+  if(gl>.1){const L=cs*(2.8+4*gl);x.strokeStyle=`rgba(${p.tc},${b*.75*gl})`;x.lineWidth=.5;x.beginPath();
+   x.moveTo(px-L,py);x.lineTo(px+L,py);x.moveTo(px,py-L);x.lineTo(px,py+L);x.stroke()}}}
+ function loop(t){if(run)draw(t);requestAnimationFrame(loop)}
+ size();addEventListener("resize",size);document.addEventListener("visibilitychange",()=>run=!document.hidden);
+ if(still)draw(4000);else requestAnimationFrame(loop)})();
+</script>
 </body>
 </html>

@@ -147,7 +147,7 @@ window.openPlayer = function (w) {
     fr.addEventListener("load", () => [300, 1500, 4000].forEach(t => setTimeout(() => box._subscribe(fr), t)));
     box.querySelector(".pl-cap").innerHTML = w.net + " — " + w.t + ' · <a href="https://vimeo.com/' + w.v + (w.h ? '/' + w.h : '') + '" target="_blank" rel="noopener">open on Vimeo ↗</a>';
   } else {
-    f.innerHTML = '<video src="media/' + w.local + '" controls autoplay playsinline></video>';
+    f.innerHTML = '<video src="' + w.local + '" controls autoplay playsinline></video>';
     f.querySelector("video").addEventListener("ended", () => setTimeout(box._close, 600));
     box.querySelector(".pl-cap").textContent = w.t + " — AI generative reel";
   }
